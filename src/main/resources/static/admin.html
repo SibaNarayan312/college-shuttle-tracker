@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: linear-gradient(180deg, #f8fafc, #eef2ff);
+            color: #0f172a;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 40px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #111827, #1e293b 60%, #4f46e5);
+            color: white;
+            border-radius: 28px;
+            padding: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: 0 24px 60px rgba(15,23,42,0.18);
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 32px;
+        }
+
+        .sub {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        .add-btn {
+            border: none;
+            background: linear-gradient(135deg, #22c55e, #14b8a6);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 14px 30px rgba(20,184,166,0.28);
+        }
+
+        .add-btn:hover { transform: translateY(-2px); }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 16px 40px rgba(15,23,42,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        tr:hover {
+            background: #f8fbff;
+        }
+
+        .name {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .route {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .edit { background: #2563eb; }
+        .move { background: #7c3aed; }
+        .occ  { background: #0f766e; }
+        .del  { background: #dc2626; }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2>Admin Panel</h2>
+                <p class="sub">Manage shuttles, update locations, and maintain occupancy data.</p>
+            </div>
+            <button class="add-btn" onclick="window.location='add-shuttle.html'">+ Add Shuttle</button>
+        </div>
+
+        <div class="card">
+            <table>
+                <tbody id="table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        fetch("/api/shuttles")
+        .then(res => res.json())
+        .then(data => {
+            let table = document.getElementById("table");
+
+            if (data.length === 0) {
+                table.innerHTML = `<tr><td class="empty">No shuttles found.</td></tr>`;
+                return;
+            }
+
+            data.forEach(s => {
+                table.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="name">${s.shuttleNumber}</div>
+                            <div class="route">${s.route}</div>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn edit" onclick="edit(${s.id})">Edit</button>
+                                <button class="btn move" onclick="move(${s.id})">Move</button>
+                                <button class="btn occ" onclick="updateOccupancy(${s.id})">Occupancy</button>
+                                <button class="btn del" onclick="del(${s.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+
+        function del(id){
+            fetch("/api/shuttles/" + id, { method: "DELETE" })
+            .then(() => location.reload());
+        }
+
+        function edit(id){
+            window.location.href = "edit-shuttle.html?id=" + id;
+        }
+
+        function move(id){
+            let lat = prompt("Enter new latitude:");
+            let lng = prompt("Enter new longitude:");
+
+            if(!lat || !lng){
+                alert("Invalid input");
+                return;
+            }
+
+            fetch("/api/shuttles/" + id)
+            .then(res => res.json())
+            .then(s => {
+                fetch("/api/shuttles/" + id, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        id: s.id,
+                        shuttleNumber: s.shuttleNumber,
+                        route: s.route,
+                        capacity: s.capacity,
+                        occupancy: s.occupancy,
+                        latitude: parseFloat(lat),
+                        longitude: parseFloat(lng),
+                        status: s.status
+                    })
+                })
+                .then(() => alert("🚍 Shuttle moved successfully!"));
+            });
+        }
+
+        function updateOccupancy(id){
+            let occ = prompt("Enter new occupancy:");
+
+            if (occ === null || occ === "") {
+                alert("Invalid input");
+                return;
+            }
+
+            fetch("/api/shuttles/" + id)
+            .then(res => res.json())
+            .then(s => {
+                fetch("/api/shuttles/" + id, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        id: s.id,
+                        shuttleNumber: s.shuttleNumber,
+                        route: s.route,
+                        capacity: s.capacity,
+                        occupancy: parseInt(occ),
+                        latitude: s.latitude,
+                        longitude: s.longitude,
+                        status: s.status
+                    })
+                })
+                .then(() => {
+                    alert("Occupancy updated!");
+                    location.reload();
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(99, 102, 241, 0.25), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.18), transparent 35%),
+                linear-gradient(135deg, #0f172a, #111827 50%, #1e293b);
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: rgba(17, 24, 39, 0.88);
+            border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(99,102,241,0.15);
+            color: #c7d2fe;
+            border: 1px solid rgba(99,102,241,0.3);
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            margin: 0 0 28px;
+            color: #9ca3af;
+            font-size: 15px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.06);
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #f87171;
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .hint {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+    <div class="badge">VIT Transport Portal</div>
+    <h2>VIT Shuttle Tracker</h2>
+
+    <!-- ✅ FORM START -->
+    <form onsubmit="login(event)">
+
+        <!-- ❌ Error -->
+        <div id="error" class="error">⚠ Please enter both email and password</div>
+
+        <div class="field">
+            <label>Email</label>
+            <input type="text" id="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit">Login</button>
+
+    </form>
+    <!-- ✅ FORM END -->
+
+</div>
+
+<script>
+function login(event) {
+
+    event.preventDefault(); // 🔥 stops default submit
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const error = document.getElementById("error");
+
+    // ✅ VALIDATION
+    if (email === "" || password === "") {
+        error.style.display = "block";
+        return;
+    }
+
+    error.style.display = "none";
+
+    // ✅ ROLE LOGIC
+    if (email.includes("admin")) {
+        window.location.href = "admin.html";
+    } else {
+        window.location.href = "dashboard.html";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Details</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: linear-gradient(180deg, #f8fafc, #eef2ff);
+            color: #0f172a;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 20px 40px;
+        }
+
+        .top-card {
+            background: linear-gradient(135deg, #111827, #1e293b 60%, #3730a3);
+            color: white;
+            padding: 28px;
+            border-radius: 28px;
+            box-shadow: 0 22px 50px rgba(15,23,42,0.18);
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        #info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .info-box span {
+            display: block;
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-box strong {
+            font-size: 20px;
+        }
+
+        #map {
+            height: 460px;
+            margin-top: 20px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(15,23,42,0.1);
+        }
+
+        .actions {
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            background: #0f172a;
+            color: white;
+            padding: 13px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            background: #312e81;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="top-card">
+            <h2>Shuttle Details</h2>
+            <div id="info"></div>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="actions">
+            <button onclick="goBack()">⬅ Back</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+
+        var map = L.map('map').setView([12.9716, 79.1588], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        fetch("http://localhost:8080/api/shuttles/" + id)
+        .then(res => res.json())
+        .then(s => {
+            document.getElementById("info").innerHTML = `
+                <div class="info-box"><span>Shuttle</span><strong>${s.shuttleNumber}</strong></div>
+                <div class="info-box"><span>Route</span><strong>${s.route}</strong></div>
+                <div class="info-box"><span>Capacity</span><strong>${s.capacity}</strong></div>
+                <div class="info-box"><span>Occupancy</span><strong>${s.occupancy}</strong></div>
+            `;
+
+            if (s.latitude && s.longitude) {
+                let pos = [s.latitude, s.longitude];
+
+                const busIcon = L.icon({
+                    iconUrl: "https://cdn-icons-png.flaticon.com/512/3448/3448339.png",
+                    iconSize: [42, 42],
+                    iconAnchor: [21, 42],
+                    popupAnchor: [0, -36]
+                });
+
+                let marker = L.marker(pos, { icon: busIcon })
+                    .addTo(map)
+                    .bindPopup("<b>" + s.shuttleNumber + "</b><br>" + s.route)
+                    .openPopup();
+
+                let route = [
+                    pos,
+                    [s.latitude + 0.001, s.longitude + 0.001],
+                    [s.latitude + 0.002, s.longitude + 0.002]
+                ];
+
+                L.polyline(route, {
+                    color: "blue",
+                    weight: 5
+                }).addTo(map);
+
+                map.fitBounds(route);
+            }
+        });
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function goToAdmin() {
+            window.location.href = "admin.html";
+        }
+    </script>
+</body>
+</html>

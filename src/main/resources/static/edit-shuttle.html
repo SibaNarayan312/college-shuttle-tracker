@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Shuttle</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Arial, sans-serif;
+            background: linear-gradient(135deg, #f8fafc, #eef2ff, #ecfeff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 540px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 22px 50px rgba(15,23,42,0.1);
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 30px;
+            color: #0f172a;
+        }
+
+        p {
+            margin: 0 0 24px;
+            color: #64748b;
+        }
+
+        .field { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid #dbe2ea;
+            font-size: 15px;
+            outline: none;
+            transition: 0.25s ease;
+        }
+
+        input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79,70,229,0.15);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        button {
+            border: none;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .update {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            flex: 1;
+        }
+
+        .back {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        button:hover { transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Edit Shuttle</h2>
+        <p>Update shuttle details while preserving the existing backend flow.</p>
+
+        <div class="field">
+            <label for="num">Shuttle Number</label>
+            <input id="num" placeholder="Shuttle Number">
+        </div>
+
+        <div class="field">
+            <label for="route">Route</label>
+            <input id="route" placeholder="Route">
+        </div>
+
+        <div class="field">
+            <label for="cap">Capacity</label>
+            <input id="cap" placeholder="Capacity" type="number">
+        </div>
+
+        <div class="field">
+            <label for="occ">Occupancy</label>
+            <input id="occ" placeholder="Occupancy" type="number">
+        </div>
+
+        <div class="actions">
+            <button class="update" onclick="update()">Update Shuttle</button>
+            <button class="back" onclick="window.location.href='admin.html'">Back</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+
+        fetch("/api/shuttles/" + id)
+        .then(res => res.json())
+        .then(s => {
+            document.getElementById("num").value = s.shuttleNumber;
+            document.getElementById("route").value = s.route;
+            document.getElementById("cap").value = s.capacity;
+            document.getElementById("occ").value = s.occupancy;
+        });
+
+        function update(){
+            let capacity = parseInt(document.getElementById("cap").value);
+            let occupancy = parseInt(document.getElementById("occ").value);
+
+            if (occupancy > capacity) {
+                alert("❌ Occupancy cannot exceed capacity (" + capacity + ")");
+                return;
+            }
+
+            if (occupancy < 0) {
+                alert("❌ Occupancy cannot be negative");
+                return;
+            }
+
+            fetch("/api/shuttles/" + id, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    shuttleNumber: document.getElementById("num").value,
+                    route: document.getElementById("route").value,
+                    capacity: capacity,
+                    occupancy: occupancy
+                })
+            }).then(() => {
+                alert("✅ Updated successfully!");
+                window.location.href = "admin.html";
+            });
+        }
+    </script>
+</body>
+</html>
