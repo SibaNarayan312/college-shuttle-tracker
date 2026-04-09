@@ -36,6 +36,13 @@
             align-items: center;
         }
 
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
         h2 {
             margin: 0 0 8px;
             font-size: 32px;
@@ -46,19 +53,31 @@
             margin: 0;
         }
 
-        .primary-btn {
+        .primary-btn,
+        .secondary-btn {
             border: none;
-            background: linear-gradient(135deg, #22c55e, #14b8a6);
             color: white;
             padding: 14px 20px;
             border-radius: 14px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 14px 34px rgba(20,184,166,0.25);
             transition: 0.25s ease;
         }
 
-        .primary-btn:hover { transform: translateY(-2px); }
+        .primary-btn {
+            background: linear-gradient(135deg, #22c55e, #14b8a6);
+            box-shadow: 0 14px 34px rgba(20,184,166,0.25);
+        }
+
+        .secondary-btn {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            box-shadow: 0 14px 34px rgba(239,68,68,0.22);
+        }
+
+        .primary-btn:hover,
+        .secondary-btn:hover {
+            transform: translateY(-2px);
+        }
 
         .stats {
             display: grid;
@@ -164,7 +183,11 @@
                     <h2>Shuttle Dashboard</h2>
                     <p class="muted">Track routes, occupancy, and shuttle information in one place.</p>
                 </div>
-                <button class="primary-btn" onclick="window.location='index.html'">🚍 Live Map</button>
+
+                <div class="hero-actions">
+                    <button class="primary-btn" onclick="window.location='index.html'">🚍 Live Map</button>
+                    <button class="secondary-btn" onclick="goReport()">Report Issue</button>
+                </div>
             </div>
 
             <div class="stats">
@@ -236,6 +259,10 @@
 
         function view(id){
             window.location.href = "details.html?id=" + id;
+        }
+
+        function goReport(){
+            window.location.href = "report.html";
         }
     </script>
 </body>

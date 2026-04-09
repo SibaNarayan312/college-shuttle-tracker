@@ -1,225 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Shuttle Tracker Map</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: Inter, Arial, sans-serif;
-            background: #0f172a;
-        }
-
-        .topbar {
-            position: absolute;
-            top: 18px;
-            left: 18px;
-            right: 18px;
-            z-index: 999;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .glass {
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid rgba(255,255,255,0.1);
-            backdrop-filter: blur(12px);
-            color: white;
-            border-radius: 18px;
-            padding: 14px 18px;
-            box-shadow: 0 14px 30px rgba(0,0,0,0.25);
-        }
-
-        .title {
-            font-size: 20px;
-            font-weight: 800;
-        }
-
-        .subtitle {
-            font-size: 13px;
-            color: #cbd5e1;
-            margin-top: 4px;
-        }
-
-        .legend {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            color: #e2e8f0;
-        }
-
-        .dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #22c55e;
-            box-shadow: 0 0 0 6px rgba(34,197,94,0.18);
-        }
-
-        #map {
-            height: 100vh;
-            width: 100%;
-        }
-
-        .bus-marker {
-            width: 42px;
-            height: 42px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            border-radius: 50%;
-            box-shadow: 0 8px 18px rgba(0,0,0,0.28);
-            border: 3px solid #2563eb;
-            font-size: 22px;
-            transform: translateZ(0);
-        }
-
-        @media (max-width: 640px) {
-            .topbar {
-                top: 12px;
-                left: 12px;
-                right: 12px;
-            }
-
-            .title {
-                font-size: 18px;
-            }
-        }
-    </style>
+  <title>Shuttle Tracker Map</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    #map { height: calc(100vh - 128px); width: 100%; }
+    .bus-marker {
+      width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,.95); border-radius: 999px; box-shadow: 0 14px 34px rgba(0,0,0,.3);
+      border: 3px solid #2563eb; font-size: 24px; animation: pulseBus 1.8s infinite;
+    }
+    @keyframes pulseBus {
+      0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37,99,235,.35); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 14px rgba(37,99,235,0); }
+    }
+  </style>
 </head>
-<body>
+<body class="bg-slate-950 text-white flex flex-col min-h-screen">
+  <nav class="relative z-[999] border-b border-white/10 bg-white/5 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <div class="flex items-center gap-3">
+        <div class="rounded-2xl bg-white/10 px-3 py-2 text-xl">🚌</div>
+        <div>
+          <div class="text-sm font-bold tracking-wide text-white">VIT Shuttle Tracker</div>
+          <div class="text-xs text-slate-300">Live Tracking Map</div>
+        </div>
+      </div>
+      <button onclick="window.location.href='dashboard.html'" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/20">Dashboard</button>
+    </div>
+  </nav>
 
-    <div class="topbar">
-        <div class="glass">
-            <div class="title">🚍 Shuttle Live Tracking</div>
-            <div class="subtitle">Realtime map view with animated bus movement updates</div>
-        </div>
-        <div class="glass legend">
-            <div class="dot"></div>
-            Active shuttle routes
-        </div>
+  <div class="absolute inset-0 z-[400] pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,.18),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,.14),transparent_26%)]"></div>
+
+  <div class="absolute top-20 left-4 right-4 z-[999] flex flex-wrap items-center justify-between gap-4">
+    <div class="pointer-events-auto rounded-[24px] border border-white/10 bg-slate-950/70 px-5 py-4 text-white shadow-2xl backdrop-blur-2xl">
+      <div class="text-xl sm:text-2xl font-black">🚍 Shuttle Live Tracking</div>
+      <div class="mt-1 text-sm text-slate-300">Realtime animated shuttle map with immersive transport view</div>
     </div>
 
+    <div class="pointer-events-auto rounded-[24px] border border-white/10 bg-slate-950/70 px-5 py-4 text-sm font-semibold text-slate-100 shadow-2xl backdrop-blur-2xl">
+      <span class="inline-flex items-center gap-2">
+        <span class="h-3 w-3 rounded-full bg-emerald-400 shadow-[0_0_0_8px_rgba(74,222,128,.14)]"></span>
+        Active shuttle routes
+      </span>
+    </div>
+  </div>
+
+  <main class="flex-1">
     <div id="map"></div>
+  </main>
 
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <footer class="relative z-[999] border-t border-white/10 bg-white/5 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-6 py-4 text-center text-sm text-slate-300">
+      Live route visualization with animated shuttle markers
+    </div>
+  </footer>
 
-    <script>
-        var map = L.map('map').setView([12.9716, 79.1580], 16);
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    var map = L.map('map').setView([12.9716, 79.1580], 16);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
 
-        let markers = {};
-        let polylines = {};
-        let bounds = [];
+    let markers = {};
+    let polylines = {};
+    let bounds = [];
 
-        function createBusIcon() {
-            return L.divIcon({
-                html: '<div class="bus-marker">🚌</div>',
-                className: '',
-                iconSize: [42, 42],
-                iconAnchor: [21, 21],
-                popupAnchor: [0, -20]
-            });
+    function createBusIcon() {
+      return L.divIcon({
+        html: '<div class="bus-marker">🚌</div>',
+        className: '',
+        iconSize: [50, 50],
+        iconAnchor: [25, 25],
+        popupAnchor: [0, -24]
+      });
+    }
+
+    function updateShuttles() {
+      bounds = [];
+      fetch("/api/shuttles")
+      .then(res => res.json())
+      .then(data => {
+        data.forEach(s => {
+          if (!s.latitude || !s.longitude) return;
+
+          let newPos = [s.latitude, s.longitude];
+          bounds.push(newPos);
+
+          if (polylines[s.id]) {
+            map.removeLayer(polylines[s.id]);
+          }
+
+          let route = [
+            [s.latitude, s.longitude],
+            [s.latitude + 0.001, s.longitude + 0.001],
+            [s.latitude + 0.002, s.longitude + 0.002]
+          ];
+
+          polylines[s.id] = L.polyline(route, {
+            color: getColor(s.id),
+            weight: 6,
+            opacity: 0.9
+          }).addTo(map);
+
+          if (markers[s.id]) {
+            animateMarker(markers[s.id], newPos, 1000);
+            markers[s.id].setPopupContent(
+              "🚍 " + s.shuttleNumber +
+              " (ID: " + s.id + ")" +
+              "<br>Route: " + s.route +
+              "<br>Occupancy: " + s.occupancy + "/" + s.capacity
+            );
+          } else {
+            markers[s.id] = L.marker(newPos, { icon: createBusIcon() })
+              .addTo(map)
+              .bindPopup(
+                "🚍 " + s.shuttleNumber +
+                " (ID: " + s.id + ")" +
+                "<br>Route: " + s.route +
+                "<br>Occupancy: " + s.occupancy + "/" + s.capacity
+              );
+          }
+        });
+
+        if (bounds.length > 0) {
+          map.fitBounds(bounds, { padding: [40, 40] });
         }
+      });
+    }
 
-        function updateShuttles() {
-            bounds = [];
+    function animateMarker(marker, newPos, duration) {
+      let start = marker.getLatLng();
+      let startTime = null;
+      function animate(currentTime) {
+        if (!startTime) startTime = currentTime;
+        let progress = (currentTime - startTime) / duration;
+        if (progress > 1) progress = 1;
+        let lat = start.lat + (newPos[0] - start.lat) * progress;
+        let lng = start.lng + (newPos[1] - start.lng) * progress;
+        marker.setLatLng([lat, lng]);
+        if (progress < 1) requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
 
-            fetch("/api/shuttles")
-            .then(res => res.json())
-            .then(data => {
-                data.forEach(s => {
-                    if (!s.latitude || !s.longitude) return;
+    function getColor(id) {
+      let colors = ["#ef4444", "#3b82f6", "#22c55e", "#f97316", "#a855f7"];
+      return colors[id % colors.length];
+    }
 
-                    let newPos = [s.latitude, s.longitude];
-                    bounds.push(newPos);
-
-                    if (polylines[s.id]) {
-                        map.removeLayer(polylines[s.id]);
-                    }
-
-                    let route = [
-                        [s.latitude, s.longitude],
-                        [s.latitude + 0.001, s.longitude + 0.001],
-                        [s.latitude + 0.002, s.longitude + 0.002]
-                    ];
-
-                    polylines[s.id] = L.polyline(route, {
-                        color: getColor(s.id),
-                        weight: 5
-                    }).addTo(map);
-
-                    if (markers[s.id]) {
-                        animateMarker(markers[s.id], newPos, 1000);
-                        markers[s.id].setPopupContent(
-                            "🚍 " + s.shuttleNumber +
-                            " (ID: " + s.id + ")" +
-                            "<br>Route: " + s.route +
-                            "<br>Occupancy: " + s.occupancy + "/" + s.capacity
-                        );
-                    } else {
-                        markers[s.id] = L.marker(newPos, { icon: createBusIcon() })
-                            .addTo(map)
-                            .bindPopup(
-                                "🚍 " + s.shuttleNumber +
-                                " (ID: " + s.id + ")" +
-                                "<br>Route: " + s.route +
-                                "<br>Occupancy: " + s.occupancy + "/" + s.capacity
-                            );
-                    }
-                });
-
-                if (bounds.length > 0) {
-                    map.fitBounds(bounds, { padding: [40, 40] });
-                }
-            });
-        }
-
-        function animateMarker(marker, newPos, duration) {
-            let start = marker.getLatLng();
-            let startTime = null;
-
-            function animate(currentTime) {
-                if (!startTime) startTime = currentTime;
-
-                let progress = (currentTime - startTime) / duration;
-                if (progress > 1) progress = 1;
-
-                let lat = start.lat + (newPos[0] - start.lat) * progress;
-                let lng = start.lng + (newPos[1] - start.lng) * progress;
-
-                marker.setLatLng([lat, lng]);
-
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        function getColor(id) {
-            let colors = ["red", "blue", "green", "orange", "purple"];
-            return colors[id % colors.length];
-        }
-
-        updateShuttles();
-        setInterval(updateShuttles, 3000);
-    </script>
-
+    updateShuttles();
+    setInterval(updateShuttles, 3000);
+  </script>
 </body>
 </html>

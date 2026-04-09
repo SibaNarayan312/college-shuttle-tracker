@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Issue</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { perspective: 1200px; }
+    .card3d { transition: .4s ease; transform-style: preserve-3d; }
+    .card3d:hover { transform: rotateX(3deg) rotateY(-3deg) translateY(-5px); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex flex-col">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(79,70,229,.18),transparent_25%),radial-gradient(circle_at_bottom_right,rgba(236,72,153,.16),transparent_28%),linear-gradient(135deg,#020617,#0f172a)]"></div>
+
+  <nav class="relative z-10 border-b border-white/10 bg-white/5 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <div class="flex items-center gap-3">
+        <div class="rounded-2xl bg-white/10 px-3 py-2 text-xl">🚌</div>
+        <div>
+          <div class="text-sm font-bold tracking-wide text-white">VIT Shuttle Tracker</div>
+          <div class="text-xs text-slate-300">Issue Reporting</div>
+        </div>
+      </div>
+      <button onclick="window.location.href='dashboard.html'" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/20">Back</button>
+    </div>
+  </nav>
+
+  <main class="relative z-10 flex-1 flex items-center justify-center p-6">
+    <div class="card3d w-full max-w-2xl rounded-[32px] border border-white/10 bg-white/10 p-8 backdrop-blur-2xl shadow-2xl">
+      <div class="inline-flex rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-pink-100">
+        Student Support
+      </div>
+
+      <h2 class="mt-4 text-4xl font-black">Report Issue</h2>
+      <p class="mt-3 text-slate-200">
+        Submit shuttle-related issues so the admin team can review and resolve them quickly.
+      </p>
+
+      <div class="mt-8 space-y-5">
+        <div>
+          <label for="route" class="mb-2 block text-sm font-semibold text-slate-200">Route</label>
+          <select id="route" class="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20">
+            <option class="text-black">Select Route</option>
+            <option class="text-black">VIT-Gate</option>
+            <option class="text-black">SJT</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="issue" class="mb-2 block text-sm font-semibold text-slate-200">Issue Type</label>
+          <select id="issue" class="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/20">
+            <option class="text-black">Select Issue</option>
+            <option class="text-black">Delay</option>
+            <option class="text-black">Overcrowded</option>
+            <option class="text-black">Driver Issue</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="desc" class="mb-2 block text-sm font-semibold text-slate-200">Description</label>
+          <textarea id="desc" placeholder="Describe issue" class="min-h-[140px] w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-slate-400 outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20"></textarea>
+        </div>
+
+        <div>
+          <label for="photo" class="mb-2 block text-sm font-semibold text-slate-200">Upload Photo</label>
+          <div class="rounded-2xl border border-dashed border-white/15 bg-white/5 p-4">
+            <input id="photo" type="file" class="block w-full text-sm text-slate-200 file:mr-4 file:rounded-xl file:border-0 file:bg-pink-600 file:px-4 file:py-2 file:font-bold file:text-white hover:file:bg-pink-700" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="submitReport()" class="flex-1 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 px-5 py-3 font-bold text-white shadow-lg transition hover:-translate-y-1">
+            Submit Report
+          </button>
+          <button onclick="window.location.href='dashboard.html'" class="rounded-2xl bg-white/10 px-5 py-3 font-bold text-white transition hover:-translate-y-1 hover:bg-white/20">
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/10 bg-white/5 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-6 py-4 text-center text-sm text-slate-300">
+      Fast issue escalation for a smoother campus commute
+    </div>
+  </footer>
+
+  <script>
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "fixed top-6 right-6 z-[9999] rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-2xl";
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2200);
+    }
+
+    function submitReport(){
+      fetch("/api/reports", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          route: document.getElementById("route").value,
+          issueType: document.getElementById("issue").value,
+          description: document.getElementById("desc").value,
+          photoUrl: ""
+        })
+      }).then(() => {
+        showToast("Report submitted!");
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 800);
+      });
+    }
+  </script>
+</body>
+</html>
